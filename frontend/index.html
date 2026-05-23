@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerGen - AI VLSI Synthesis</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f4;
+            --text-color: #1e1e1e;
+            --primary-color: #0f4f4f;
+            --accent-color: #34d399;
+            --light-gray: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        body {
+            background: var(--bg-color);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        .logo-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-text h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #00b894;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-text strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .status-text small {
+            color: #666;
+            font-size: 11px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            resize: vertical;
+            font-size: 14px;
+            margin-bottom: 16px;
+            background: #fff;
+        }
+
+        .gen-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary-color);
+            color: white !important;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .gen-btn:hover:not(:disabled) {
+            background: #0a3d3d;
+            transform: translateY(-1px);
+        }
+
+        .gen-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        #progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.3s ease-out;
+        }
+
+        #status-msg {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .header-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-top: 24px;
+        }
+
+        .header-tab {
+            padding: 10px 16px;
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .header-tab:hover {
+            background: var(--light-gray);
+            border-color: var(--accent-color);
+        }
+
+        .header-tab.active {
+            background: #fff;
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-wrapper {
+            margin-top: 0;
+            min-height: 400px;
+        }
+
+        .tabcontent {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .tabcontent.active {
+            display: block;
+        }
+
+        .section-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        h3 {
+            display: inline-block;
+            color: var(--primary-color);
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-size: 12px;
+            min-height: 120px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        .small-btn {
+            float: right;
+            font-size: 12px;
+            padding: 6px 12px;
+            cursor: pointer;
+            background: #fff;
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: 0.2s ease;
+        }
+
+        .small-btn:hover {
+            background: var(--primary-color);
+            color: white !important;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .analysis-col {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: #fafafa;
+        }
+
+        .comp-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .comp-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .comp-list strong {
+            display: inline-block;
+            width: 110px;
+        }
+
+        .chip-tag {
+            background: var(--accent-color);
+            color: white !important;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            display: inline-block;
+            margin: 4px;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tech-card {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tech-card h4 {
+            margin-bottom: 10px;
+        }
+
+        .tech-value {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .bottom-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 24px;
+        }
+
+        .metric-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .metric-box h4 {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+            word-break: break-word;
+        }
+
+        .comparison-banner {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .detailed-summary {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        #synth-status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white !important;
+            font-weight: bold;
+            background: #6c757d;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .analysis-grid,
+            .bottom-metrics { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo-area">
+        <div class="logo-block">
+            <div class="logo-icon">VG</div>
+            <div class="logo-text">
+                <h1>Ver<span style="color: var(--accent-color);">Gen</span></h1>
+                <p>AI VLSI Synthesis Platform</p>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="status-dot"></div>
+            <div class="status-text">
+                <strong>SYSTEM ONLINE</strong>
+                <small>All engines operational</small>
+            </div>
+        </div>
+    </div>
+
+    <label for="requirement">Enter Design Requirement:</label>
+    <textarea id="requirement" placeholder="e.g., A 4-bit counter with reset and enable"></textarea>
+
+    <button class="gen-btn" onclick="generate()" id="genBtn">Generate &amp; Synthesize</button>
+
+    <div class="progress-container">
+        <div id="progress-bar-fill"></div>
+    </div>
+    <div id="status-msg"></div>
+
+    <div class="header-tabs">
+        <button class="header-tab active" onclick="openTab(event, 'general')">General Code</button>
+        <button class="header-tab" onclick="openTab(event, 'optimized')">Optimized Code</button>
+        <button class="header-tab" onclick="openTab(event, 'testbench')">Testbench</button>
+        <button class="header-tab" onclick="openTab(event, 'report')">Synthesis Report</button>
+        <button class="header-tab" onclick="openTab(event, 'analysis')">Component Analysis</button>
+        <button class="header-tab" onclick="openTab(event, 'technical')">Technical Report</button>
+    </div>
+
+    <div class="tab-wrapper">
+        <div id="general" class="tabcontent active">
+            <div class="section-header">
+                <h3>General Implementation</h3>
+                <button class="small-btn" onclick="downloadGeneral()">Download .v</button>
+            </div>
+            <pre id="codeOutputGeneral">Waiting for generation...</pre>
+        </div>
+
+        <div id="optimized" class="tabcontent">
+            <div class="section-header">
+                <h3>Optimized Implementation</h3>
+                <button class="small-btn" onclick="downloadOptimized()">Download .v</button>
+            </div>
+            <pre id="codeOutputOptimized">Waiting for generation...</pre>
+        </div>
+
+        <div id="testbench" class="tabcontent">
+            <div class="section-header">
+                <h3>Testbench Code</h3>
+                <button class="small-btn" onclick="downloadTestbench()">Download .v (tb)</button>
+            </div>
+            <pre id="testbenchOutput">Waiting for generation...</pre>
+        </div>
+
+        <div id="report" class="tabcontent">
+            <div class="section-header">
+                <h3>Synthesis Results</h3>
+                <button class="small-btn" onclick="downloadReport()">Download .txt</button>
+            </div>
+
+            <div style="text-align: center; margin: 20px 0;">
+                <h4>Can this code be synthesized?</h4>
+                <div id="synth-status-badge">PENDING...</div>
+            </div>
+
+            <div id="hardware-download" style="text-align: center; margin-bottom: 20px; display: none;">
+                <p>Download Hardware Circuit (Vivado Checkpoint):</p>
+                <button class="small-btn" style="float: none;" onclick="downloadSchematic()">Download .dcp</button>
+                <p style="font-size: 11px; color: #666;">Open this file in Vivado to view the RTL schematic.</p>
+            </div>
+
+            <div class="section-header">
+                <h3>Area/Power Report</h3>
+            </div>
+            <pre id="reportOutput">Waiting for generation...</pre>
+        </div>
+
+        <div id="analysis" class="tabcontent">
+            <div class="section-header">
+                <h3>Complete Component Analysis</h3>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="analysis-col">
+                    <h4 style="color: #6c757d;">General Code</h4>
+                    <ul class="comp-list">
+                        <li><strong>Inputs:</strong> <span id="gen-inputs">-</span></li>
+                        <li><strong>Outputs:</strong> <span id="gen-outputs">-</span></li>
+                        <li><strong>Wires:</strong> <span id="gen-wires">-</span></li>
+                        <li><strong>Registers:</strong> <span id="gen-regs">-</span></li>
+                    </ul>
+                    <h5 style="margin-top: 12px;">Logic Mechanisms</h5>
+                    <ul class="comp-list">
+                        <li>Always Blocks: <span id="gen-always">-</span></li>
+                        <li>Assign Statements: <span id="gen-assigns">-</span></li>
+                        <li>Initial Blocks: <span id="gen-initials">-</span></li>
+                    </ul>
+                    <h5 style="margin-top: 12px;">Operators</h5>
+                    <span id="gen-ops" style="font-family: monospace; background: #eee; padding: 5px; border-radius: 4px;">None</span>
+                </div>
+
+                <div class="analysis-col">
+                    <h4 style="color: #fd7e14;">Optimized Code</h4>
+                    <ul class="comp-list">
+                        <li><strong>Inputs:</strong> <span id="opt-inputs">-</span></li>
+                        <li><strong>Outputs:</strong> <span id="opt-outputs">-</span></li>
+                        <li><strong>Wires:</strong> <span id="opt-wires">-</span></li>
+                        <li><strong>Registers:</strong> <span id="opt-regs">-</span></li>
+                    </ul>
+                    <h5 style="margin-top: 12px;">Logic Mechanisms</h5>
+                    <ul class="comp-list">
+                        <li>Always Blocks: <span id="opt-always">-</span></li>
+                        <li>Assign Statements: <span id="opt-assigns">-</span></li>
+                        <li>Initial Blocks: <span id="opt-initials">-</span></li>
+                    </ul>
+                    <h5 style="margin-top: 12px;">Operators</h5>
+                    <span id="opt-ops" style="font-family: monospace; background: #eee; padding: 5px; border-radius: 4px;">None</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <h4>Detected High-Level Components</h4>
+                <div id="component-tags" style="margin-top: 10px;">
+                    <span style="color: #999; font-style: italic;">Waiting for analysis...</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="technical" class="tabcontent">
+            <div class="section-header">
+                <h3>Comprehensive Technical Report</h3>
+            </div>
+
+            <div id="comparison-banner" class="comparison-banner" style="display: none;"></div>
+
+            <div class="tech-grid">
+                <div class="tech-card" style="background: #ecfdf5;">
+                    <h4>Critical Path &amp; Performance</h4>
+                    <div class="tech-value" id="tech-wns">Calculating...</div>
+                    <p id="tech-w-status" style="font-size: 13px;">Checking timing constraints.</p>
+                </div>
+
+                <div class="tech-card" style="background: #eff6ff;">
+                    <h4>Logic Decision Method</h4>
+                    <div class="tech-value" id="tech-logic" style="font-size: 16px;">Analyzing...</div>
+                </div>
+
+                <div class="tech-card" style="background: #fffbeb;">
+                    <h4>Operator Optimization</h4>
+                    <p id="tech-ops-diff" style="font-size: 14px;">...</p>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom: 10px;">Detailed Comparison</h4>
+            <div id="detailed-summary" class="detailed-summary">Run generation to see the detailed report.</div>
+        </div>
+    </div>
+
+    <div class="bottom-metrics">
+        <div class="metric-box">
+            <h4>LUT Savings</h4>
+            <div class="metric-value" id="metric-luts">-</div>
+        </div>
+        <div class="metric-box">
+            <h4>Register Diff</h4>
+            <div class="metric-value" id="metric-regs">-</div>
+        </div>
+        <div class="metric-box">
+            <h4>WNS</h4>
+            <div class="metric-value" id="metric-wns">-</div>
+        </div>
+    </div>
+
+    <div class="footer-note">Powered by Groq AI (LLM Models)</div>
+</div>
+
+<script>
+    const API_BASE = window.location.origin;
+
+    function openTab(evt, tabName) {
+        document.querySelectorAll('.tabcontent').forEach(tab => {
+            tab.style.display = 'none';
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.header-tab').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).style.display = 'block';
+        document.getElementById(tabName).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    async function generate() {
+        const btn = document.getElementById('genBtn');
+        const req = document.getElementById('requirement').value.trim();
+        const status = document.getElementById('status-msg');
+        const bar = document.getElementById('progress-bar-fill');
+
+        if (!req) {
+            alert('Please enter a requirement.');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = 'Processing...';
+        status.innerText = 'AI is writing code...';
+        bar.style.width = '0%';
+
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 1;
+            if (progress <= 90) bar.style.width = progress + '%';
+        }, 100);
+
+        try {
+            const response = await fetch(`${API_BASE}/generate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ requirement: req })
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.detail || 'Request failed');
+            }
+
+            if (data.status !== 'success') {
+                status.innerText = 'Error: ' + JSON.stringify(data);
+                return;
+            }
+
+            document.getElementById('codeOutputGeneral').innerText = data.verilog_code_general;
+            document.getElementById('codeOutputOptimized').innerText = data.verilog_code_optimized;
+            document.getElementById('testbenchOutput').innerText = data.testbench_code;
+            document.getElementById('reportOutput').innerText = data.report;
+
+            updateComponentList('gen-inputs', data.components_general.inputs);
+            updateComponentList('gen-outputs', data.components_general.outputs);
+            updateComponentList('gen-wires', data.components_general.wires);
+            updateComponentList('gen-regs', data.components_general.registers);
+            updateCount('gen-always', data.components_general.logic.always_blocks);
+            updateCount('gen-assigns', data.components_general.logic.assigns);
+            updateCount('gen-initials', data.components_general.logic.initial_blocks);
+            updateOps('gen-ops', data.components_general.operators);
+
+            updateComponentList('opt-inputs', data.components_optimized.inputs);
+            updateComponentList('opt-outputs', data.components_optimized.outputs);
+            updateComponentList('opt-wires', data.components_optimized.wires);
+            updateComponentList('opt-regs', data.components_optimized.registers);
+            updateCount('opt-always', data.components_optimized.logic.always_blocks);
+            updateCount('opt-assigns', data.components_optimized.logic.assigns);
+            updateCount('opt-initials', data.components_optimized.logic.initial_blocks);
+            updateOps('opt-ops', data.components_optimized.operators);
+
+            const compContainer = document.getElementById('component-tags');
+            compContainer.innerHTML = '';
+            if (data.high_level_components && data.high_level_components.length > 0) {
+                data.high_level_components.forEach(comp => {
+                    const tag = document.createElement('span');
+                    tag.className = 'chip-tag';
+                    tag.innerText = comp;
+                    compContainer.appendChild(tag);
+                });
+            } else {
+                compContainer.innerHTML = '<span style="color:#999;font-style:italic;">No high-level components detected.</span>';
+            }
+
+            const badge = document.getElementById('synth-status-badge');
+            const downloadSection = document.getElementById('hardware-download');
+            if (data.synthesis_status === 'PASS') {
+                badge.innerText = 'SYNTHESIS PASS';
+                badge.style.background = '#28a745';
+                downloadSection.style.display = 'block';
+            } else {
+                badge.innerText = data.synthesis_status || 'SYNTHESIS FAIL';
+                badge.style.background = '#dc3545';
+                downloadSection.style.display = 'none';
+            }
+
+            document.getElementById('tech-wns').innerText = `${data.critical_path.wns} ns`;
+            const wStatus = document.getElementById('tech-w-status');
+            wStatus.innerText = data.critical_path.status;
+            wStatus.style.color = data.critical_path.wns < 0 ? 'red' : 'green';
+            wStatus.style.fontWeight = data.critical_path.wns < 0 ? 'bold' : 'normal';
+
+            document.getElementById('tech-logic').innerText = data.logic_method;
+            document.getElementById('tech-ops-diff').innerText = data.operator_difference;
+
+            const banner = document.getElementById('comparison-banner');
+            banner.style.display = 'block';
+            banner.innerText = data.comparison_text || '';
+
+            document.getElementById('detailed-summary').innerText = data.detailed_summary || 'No detailed summary available.';
+
+            document.getElementById('metric-luts').innerText = `${data.comparison_summary.lut_diff} (${data.comparison_summary.lut_saved_pct}%)`;
+            document.getElementById('metric-regs').innerText = String(data.comparison_summary.reg_diff);
+            document.getElementById('metric-wns').innerText = `${data.critical_path.wns} ns`;
+
+            status.innerText = 'Code generation complete.';
+            bar.style.width = '100%';
+        } catch (error) {
+            console.error(error);
+            status.innerText = error.message || 'Backend connection failed';
+            bar.style.width = '0%';
+        } finally {
+            clearInterval(interval);
+            btn.disabled = false;
+            btn.innerText = 'Generate & Synthesize';
+        }
+    }
+
+    function downloadGeneral() {
+        downloadFile(document.getElementById('codeOutputGeneral').innerText, 'design_general.v');
+    }
+
+    function downloadOptimized() {
+        downloadFile(document.getElementById('codeOutputOptimized').innerText, 'design_optimized.v');
+    }
+
+    function downloadTestbench() {
+        downloadFile(document.getElementById('testbenchOutput').innerText, 'testbench.v');
+    }
+
+    function downloadReport() {
+        downloadFile(document.getElementById('reportOutput').innerText, 'synthesis_report.txt');
+    }
+
+    function downloadSchematic() {
+        window.location.href = `${API_BASE}/download-schematic`;
+    }
+
+    function downloadFile(content, filename) {
+        const blob = new Blob([content], { type: 'text/plain' });
+        const anchor = document.createElement('a');
+        anchor.download = filename;
+        anchor.href = window.URL.createObjectURL(blob);
+        anchor.click();
+    }
+
+    function updateComponentList(id, items) {
+        const el = document.getElementById(id);
+        el.innerText = (!items || items.length === 0) ? '(None)' : items.join(', ');
+    }
+
+    function updateCount(id, val) {
+        document.getElementById(id).innerText = val > 0 ? val : 'None';
+    }
+
+    function updateOps(id, arr) {
+        const el = document.getElementById(id);
+        if (arr && arr.length > 0) {
+            el.innerText = arr.join(' ');
+            el.style.background = '#e8f5e9';
+        } else {
+            el.innerText = 'None';
+            el.style.background = '#eee';
+        }
+    }
+</script>
+</body>
+</html>

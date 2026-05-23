@@ -1,0 +1,5 @@
+.env
+working_dir/
+**/tmp_project_*/
+__pycache__/
+*.pyc
